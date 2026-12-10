@@ -1,5 +1,5 @@
-const CACHE='matchzone-v7';
-const SHELL=['./','./index.html','./manifest.webmanifest','././icon-192.png','././icon-512.png','././vs-mark.png'];
+const CACHE='matchzone-v14';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -8,7 +8,7 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url);
   // Page: network first, fall back to cached copy when offline
   if(req.mode==='navigate'){
-    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return r}).catch(()=>caches.match('./index.html')));
+    e.respondWith(fetch(req,{cache:'no-cache'}).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return r}).catch(()=>caches.match('./index.html')));
     return;
   }
   // Same-origin static files and team crests: cache, refresh in background
@@ -36,7 +36,7 @@ async function favCheck(){
         const ts=new Date(ev.date).getTime(),dt=ts-now,key=t.id+':'+ev.id;
         if(dt>0&&dt<8*3600e3&&!seen.includes(key)){
           seen.push(key);
-          jobs.push(self.registration.showNotification('⚽ '+t.name,{body:(ev.name||'').replace(' at ',' vs ')+' — '+new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),icon:'./icon-192.png',badge:'./icon-192.png',tag:'mz-day-'+key}));
+          jobs.push(self.registration.showNotification('⚽ '+t.name,{body:(ev.name||'').replace(' at ',' vs ')+' — '+new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),icon:'icon-192.png',badge:'icon-192.png',tag:'mz-day-'+key}));
         }
       }
     }catch(e){}
